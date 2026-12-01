@@ -796,7 +796,7 @@ With `"rewrite": true`, it answers like `--stdin --rewrite`, with `"execute": tr
 
 ### Standalone binaries
 
-Each [GitHub release](https://github.com/rainpour/raindown/releases) has a standalone `raindown` executable for macOS, Linux (glibc and musl) and Windows, built with [Tebako](https://github.com/tamatebako/tebako). Ruby is bundled inside, so nothing else needs to be installed, except on Alpine and other musl distros, which need `libgcc` and ncurses (`apk add libgcc ncurses-libs`). Other Linux binaries use the system's ncurses, which most distros include.
+Each [GitHub release](https://github.com/rainpour/raindown/releases) has a standalone `raindown` executable for macOS and Linux (glibc and musl), built with [Tebako](https://github.com/tamatebako/tebako). Ruby is bundled inside, so nothing else needs to be installed, except on Alpine and other musl distros, which need `libgcc` and ncurses (`apk add libgcc ncurses-libs`). Other Linux binaries use the system's ncurses, which most distros include. There's no Windows executable for now, as Commonmarker 3.0.0's precompiled Windows extension doesn't load. On Windows, install the gem with Commonmarker built from source, which needs Rust: `gem install commonmarker --platform ruby`.
 
 To build one for your own machine, [install Tebako](https://github.com/tamatebako/tebako#installation) and run:
 

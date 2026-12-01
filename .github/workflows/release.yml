@@ -26,7 +26,7 @@ jobs:
           - { platform: linux-arm64, runner: ubuntu-24.04-arm, tebako: linux-gnu-arm64 }
           - { platform: linux-musl-x86_64, runner: ubuntu-latest, tebako: linux-musl-x86_64, alpine: true }
           - { platform: linux-musl-arm64, runner: ubuntu-24.04-arm, tebako: linux-musl-arm64, alpine: true }
-          - { platform: windows-x86_64, runner: windows-latest, tebako: windows-ucrt64, exe: .exe }
+          # Windows is left out until Commonmarker 3's extension loads in a tebako executable there.
     env:
       TEBAKO_PLATFORM: ${{ matrix.platform }}
     steps:

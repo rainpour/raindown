@@ -83,3 +83,21 @@ The fix is [3769344](https://github.com/tamatebako/tebako/commit/3769344). It ke
 5. Check that lazy loading still helps. Loading `csv` and `prism` at startup didn't help with 2.8.76. With the fix, a plain note that doesn't load them should still be fastest.
 
 **Watch out: a rebuild can run old code.** Tebako caches each package's files in `~/.tebako/payloads`, by name. If you rebuild the same version, it keeps using the old cached files, and only says so in `~/.tebako/journal.log`. Delete `~/.tebako/payloads/raindown-*` before timing a rebuild. Or add a hash of the package to `payload_name` in `rakelib/tebako.rake`.
+
+## Windows executable
+
+Releases leave out Windows, as Commonmarker 3.0.0's precompiled Windows extension doesn't load (v0.25.5's [release run](https://github.com/rainpour/raindown/actions/runs/46624309673)). Report it to Commonmarker with the issue below, and put the Windows line back in `.github/workflows/release.yml` once a fixed release is out.
+
+### Issue for gjtorikian/commonmarker
+
+**3.0.0's x64-mingw-ucrt extension fails to load: WaitOnAddress imported from KERNEL32.dll**
+
+The precompiled `commonmarker-3.0.0-x64-mingw-ucrt` gem fails to load on Windows. 2.10.1 loads fine. Seen with Ruby 4.0.10 on GitHub's `windows-latest` runner ([run](https://github.com/rainpour/raindown/actions/runs/46679395404)):
+
+```
+.../commonmarker-3.0.0-x64-mingw-ucrt/lib/commonmarker/extension.rb:7:in 'Kernel#require_relative': 127: The specified procedure could not be found.   - .../commonmarker-3.0.0-x64-mingw-ucrt/lib/commonmarker/4.0/commonmarker.so (LoadError)
+```
+
+3.0.0 imports `WaitOnAddress`, `WakeByAddressAll` and `WakeByAddressSingle` from `KERNEL32.dll`, which doesn't export them. 2.10.1 imports them from `api-ms-win-core-synch-l1-2-0.dll`, which does.
+
+They sit in the same import entry as the C runtime's kernel32 imports like `HeapAlloc`. So they were probably linked through MinGW's `libkernel32.a` instead of Rust's own link, which suggests a change in the toolchain the gem was built with.
