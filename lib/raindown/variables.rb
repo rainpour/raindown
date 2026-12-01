@@ -60,8 +60,9 @@ module Raindown
     end
     alias inspect to_s
 
-    def method_missing(*)
-      nil
+    # Antlers' compiled templates read a variable by calling it. Unknown names are nil.
+    def method_missing(name, *)
+      @values[name.to_sym]
     end
 
     def respond_to_missing?(*)

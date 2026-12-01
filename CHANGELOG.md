@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## 0.25.5
+
+### Fixed
+
+- Variables like `{title}` render with Antlers 1.7, which compiles templates and reads a variable by calling it
+- An endpoint's end tag closes it again, as Antlers names end tags without a name `:nameless`. Needs Antlers 1.5.5
+
 ## 0.25.4
 
 ### Changed

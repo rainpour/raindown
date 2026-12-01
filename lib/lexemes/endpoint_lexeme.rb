@@ -17,7 +17,7 @@ module Raindown
     def lexeme(keywords:, **)
       return { endpoint_def: keywords } if keywords.key?('endpoint:')
 
-      { endpoint_end: 'level_1' }
+      { endpoint_end: NAMELESS_END }
     end
   end
 end
