@@ -7,6 +7,10 @@ Minor features that don't break backwards compatibility are released as patches.
 
 ## 0.25.5
 
+### Changed
+
+- Needs Commonmarker 3, which renders a document about a third faster. Raindown turns on the GitHub extensions, heading ids, hard breaks and highlighting that Commonmarker 2 gave by default
+
 ### Fixed
 
 - Variables like `{title}` render with Antlers 1.7, which compiles templates and reads a variable by calling it

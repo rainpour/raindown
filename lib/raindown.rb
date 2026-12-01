@@ -33,12 +33,16 @@ module Raindown
   CODE_BRACES = { '{' => "\u{E000}", '}' => "\u{E001}" }.freeze
   CODE_BRACE_ENTITIES = { "\u{E000}" => '&#123;', "\u{E001}" => '&#125;' }.freeze
 
-  # Front matter is metadata, so it's left out of the HTML and the headings.
-  MARKDOWN_OPTIONS = { extension: { alerts: true, front_matter_delimiter: '---' } }.freeze
-  # Directives are HTML comments until Antlers renders them, and escaped characters like "\#" stay plain text.
-  HTML_OPTIONS = { render: { unsafe: true, escaped_char_spans: false } }.freeze
-  # Without highlighting, code blocks are left for the browser to highlight, like <pre><code class="language-ruby">.
-  UNHIGHLIGHTED_OPTIONS = { render: { **HTML_OPTIONS[:render], github_pre_lang: false } }.freeze
+  # GitHub's extensions and heading ids as Commonmarker is plain CommonMark without them. Front matter is left out.
+  MARKDOWN_OPTIONS = {
+    extension: { alerts: true, front_matter_delimiter: '---', strikethrough: true, table: true, autolink: true,
+                 tasklist: true, shortcodes: true, header_ids: '' }
+  }.freeze
+  # Directives are HTML comments until Antlers renders them and escaped characters like "\#" stay plain text.
+  HTML_OPTIONS = { **MARKDOWN_OPTIONS, render: { unsafe: true, hardbreaks: true, escaped_char_spans: false } }.freeze
+  # Highlighted code blocks look like <pre lang="ruby" style="…"> and others like <pre><code class="language-ruby">.
+  HIGHLIGHTED_OPTIONS = { **HTML_OPTIONS, render: { **HTML_OPTIONS[:render], github_pre_lang: true } }.freeze
+  HIGHLIGHTER = { syntax_highlighter: { theme: 'base16-ocean.dark' } }.freeze
 
   # Stands in for an app's metadata when there isn't any, so list: lists nothing.
   module NoMetadata
@@ -118,15 +122,14 @@ module Raindown
     doc = parse_markdown(hide_directives(markdown: TableFormatter.gfm(markdown)))
     preserve_code(doc:)
 
-    html = highlight_code? ? doc.to_html(options: HTML_OPTIONS) : unhighlighted_html(doc:)
+    html = if highlight_code?
+             doc.to_html(options: HIGHLIGHTED_OPTIONS, plugins: HIGHLIGHTER)
+           else
+             doc.to_html(options: HTML_OPTIONS)
+           end
     html = html.gsub('<!-- ANTLERS', '<{').gsub('ANTLERS -->', '}>')
     # Each placeholder's found as text, which is several times faster than a regex of both.
     CODE_BRACE_ENTITIES.reduce(html) { |text, (brace, entity)| text.gsub(brace, entity) }
-  end
-
-  # Code blocks without highlighting, with a language class for highlighting in the browser.
-  def unhighlighted_html(doc:)
-    doc.to_html(options: UNHIGHLIGHTED_OPTIONS, plugins: { syntax_highlighter: nil })
   end
 
   # Commonmarker escapes directives, so they're hidden in HTML comments until it's done.
