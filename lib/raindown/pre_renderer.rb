@@ -24,14 +24,15 @@ module Raindown
 
     module_function
 
-    def render(markdown, variables:, context: Context.new)
+    # A Markdown Component's template is given its slot, which only it can render with <{ :slot }>.
+    def render(markdown, variables:, context: Context.new, slot: nil)
       markdown = BareDirectives.expand(markdown) if context.bare
       markdown = delimited_endpoints(markdown) if markdown.include?('<!--')
       return markdown unless markdown.include?('{')
 
       markdown = Code.hide_braces(markdown.dup.force_encoding('UTF-8'))
       body = FrontMatter.parse(markdown).last
-      "#{markdown.delete_suffix(body)}#{render_body(body, variables, context)}"
+      "#{markdown.delete_suffix(body)}#{render_body(body, variables, context, slot)}"
     end
 
     # The endpoints in comments in Antlers' delimiters, which the template pass renders, leaving code as it is.
@@ -48,7 +49,7 @@ module Raindown
       lines.join
     end
 
-    def render_body(body, variables, context)
+    def render_body(body, variables, context, slot)
       template = body.gsub(BLOCK_LINE, '\1')
       return body unless template.include?('{')
 
@@ -57,8 +58,10 @@ module Raindown
       trailing = template[/\s*\z/]
       # Write-in nodes and endpoints, when the edition has them, render here too, where loop variables are in scope, and
       # keep their HTML as fragments.
-      elements = Antlers::Elements[:html, :var, :if, :for] + Raindown.edition.elements
-      rendered = Antlers.render(ast: Antlers.ast(template:, elements:), current_binding: variables.binding, context:)
+      names = %i[html var if for]
+      names << :yield if slot
+      elements = Antlers::Elements[*names] + Raindown.edition.elements
+      rendered = Antlers.render(ast: Antlers.ast(template:, elements:), current_binding: variables.binding, slot_node: slot, context:)
 
       "#{leading}#{rendered}#{trailing}"
     end

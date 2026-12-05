@@ -7,6 +7,10 @@ Minor features that don't break backwards compatibility are released as patches.
 
 ## Unreleased
 
+### Added
+
+- A Markdown Component's template can have `<{ :slot }>`, which renders what's between its tags when it's write-in, like `<{ Callout: }>` … `<{ :Callout }>`. Bare or in comments it renders nothing
+
 ### Removed
 
 - Releases have no Windows executable for now, as Commonmarker 3.0.0's precompiled Windows extension doesn't load. On Windows, Commonmarker needs building from source, with Rust

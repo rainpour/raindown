@@ -45,6 +45,25 @@ module Raindown
 
   # A Markdown Component, made with its props, which writes its template's Markdown.
   class MarkdownNode < Node
+    # What's between a write-in component's tags as HTML, which its template's <{ :slot }> renders.
+    Slot = Data.define(:html) do
+      def children
+        [self]
+      end
+
+      def parent_binding
+        nil
+      end
+
+      def slot_node
+        nil
+      end
+
+      def render(**)
+        html
+      end
+    end
+
     def self.for(name:, path:)
       Class.new(self) do
         define_singleton_method(:name) { name }
@@ -60,11 +79,12 @@ module Raindown
 
     # Braces that the template pass hid, in its code or its props' values, are written back as braces.
     # The template pass loads here, as it loads nodes itself.
-    def rewrite(document: '', metadata: NoMetadata, bare: false)
+    def rewrite(document: '', metadata: NoMetadata, bare: false, slot: '')
       require_relative 'pre_renderer'
       defaults, template = FrontMatter.parse(File.read(self.class.path))
       context = Context.new(document:, metadata:, bare:)
-      markdown = PreRenderer.render(template, variables: Variables.new(defaults.merge(@props)), context:)
+      variables = Variables.new(defaults.merge(@props))
+      markdown = PreRenderer.render(template, variables:, context:, slot: Slot.new(slot))
       Variables.unwrap(markdown.sub(/\A(?:[ \t]*\n)+/, '').rstrip)
     end
   end

@@ -724,7 +724,7 @@ rating: 0
 **{title}** · {rating}/5
 `````
 
-`BookCard: title: The Dispossessed rating: 5` writes `**The Dispossessed** · 5/5` below it. A value before the props, like `'Dune'` in `BookCard: 'Dune'`, is `{value}`, and templating like `<{ if: }>` and `<{ for: }>` works in it. Raindown reads the file each time it writes the component, so a change shows on the next render. A Ruby or JavaScript component of the same name is used instead.
+`BookCard: title: The Dispossessed rating: 5` writes `**The Dispossessed** · 5/5` below it. A value before the props, like `'Dune'` in `BookCard: 'Dune'`, is `{value}`, and templating like `<{ if: }>` and `<{ for: }>` works in it. Write-in, like `<{ Callout: }>` … `<{ :Callout }>`, what's between its tags renders where its template has `<{ :slot }>`. Bare or in comments it has no slot, so `<{ :slot }>` writes nothing. Raindown reads the file each time it writes the component, so a change shows on the next render. A Ruby or JavaScript component of the same name is used instead.
 
 ### Config
 

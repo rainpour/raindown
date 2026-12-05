@@ -33,6 +33,15 @@ RSpec.describe Raindown::MarkdownNodes do
       .to eq("<!-- SpecQuote: 'Be kind' -->\nBe kind\n`{kept}`\n<!-- :SpecQuote -->\n")
   end
 
+  it 'renders what is between its tags in <{ }> as its slot, and nothing in comments' do
+    project('SpecCallout.md' => "**{type}**\n\n<{ :slot }>\n")
+
+    expect(Raindown.render(markdown: "<{ SpecCallout: type: 'Tip' }>\nDrink *water*\n<{ :SpecCallout }>\n"))
+      .to include('<strong>Tip</strong>', '<em>water</em>')
+    expect(Raindown::NodeInjector.rewrite(content: "<!-- SpecCallout: type: Tip -->\n<!-- :SpecCallout -->\n"))
+      .to eq("<!-- SpecCallout: type: Tip -->\n**Tip**\n<!-- :SpecCallout -->\n")
+  end
+
   it 'is only a file named like a component, so blueprints.md is not one' do
     expect(described_class.file?('.raindown/BookCard.md')).to be(true)
     expect(described_class.file?('.raindown/data/blueprints.md')).to be(false)
