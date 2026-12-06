@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## 0.25.7
+
+### Added
+
+- `Block: [[Meeting notes#^ship]]` copies the paragraph or list item or table with that block ID from another note and keeps it up to date. `Block: [[Meeting notes#Decisions]]` copies a heading's section and `Block: [[Meeting notes]]` a whole note. The brackets are optional and an unbracketed name that's no note's leaves prose like `Block: 9 to 11` as it is
+- `Edition::BLOCKS`, with only `Block:`, for the Blocks plugin for Obsidian
+
 ## 0.25.6
 
 ### Added
