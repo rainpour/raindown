@@ -29,7 +29,7 @@ Gem::Specification.new do |spec|
   spec.bindir = 'bin'
   spec.executables = ['raindown']
 
-  spec.add_dependency 'antlers', '>= 1.5.5'
+  spec.add_dependency 'antlers', '>= 1.7.1'
   spec.add_dependency 'commonmarker', '~> 3.0'
   spec.add_dependency 'csv'
   spec.add_dependency 'dirload'
