@@ -70,6 +70,13 @@ module Raindown
       lazy { Nodes::BUILT_INS }
     end
 
+    # Block: which copies part of another note into this one.
+    plug(:blocks) do
+      plug(:built_ins) do
+        lazy { { 'Block' => 'Block' } }
+      end
+    end
+
     # A project's notes, which list: lists and wiki links link to, listed with Dirload.
     plug(:pages) do
       lazy { Pages }
