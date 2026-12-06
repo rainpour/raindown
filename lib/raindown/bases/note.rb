@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative '../file_times'
 require_relative '../utils'
 require_relative '../wiki_links'
 
@@ -35,15 +36,9 @@ module Raindown
 
       # A property like note.status or status or one of its file's like file.name.
       def value(property)
-        case property
-        when 'file.name' then File.basename(path)
-        when 'file.basename' then File.basename(path, '.*')
-        when 'file.path' then path
-        when 'file.folder' then File.dirname(path).delete_prefix('.')
-        when 'file.ext' then File.extname(path).delete_prefix('.')
-        when 'file.tags' then Array(@page[:tags])
-        else @page[property.delete_prefix('note.')]
-        end
+        return file_value(property.delete_prefix('file.')) if property.start_with?('file.')
+
+        @page[property.delete_prefix('note.')]
       end
 
       def link
@@ -52,6 +47,26 @@ module Raindown
       end
 
       private
+
+      def file_value(field)
+        case field
+        when 'name' then File.basename(path)
+        when 'basename' then File.basename(path, '.*')
+        when 'path' then path
+        when 'folder' then File.dirname(path).sub(/\A\.\z/, '/')
+        when 'ext' then File.extname(path).delete_prefix('.')
+        else file_detail(field)
+        end
+      end
+
+      def file_detail(field)
+        case field
+        when 'tags' then Array(@page[:tags])
+        when 'size' then File.size(@page.file_path)
+        when 'ctime' then FileTimes.created(@page.file_path)
+        when 'mtime' then FileTimes.modified(@page.file_path)
+        end
+      end
 
       # The notes it links to by name like meeting notes for [[Meeting notes#Decisions]].
       def links

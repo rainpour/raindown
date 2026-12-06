@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## Unreleased
+
+### Added
+
+- A base's filters can compare dates like `file.mtime > now() - "1 week"` or `published >= date("2024-01-01")` with `today()` and durations like `"7d"`, call methods like `file.path.contains("Books/")` and `file.tags.containsAny("book")`, and join statements with `&&`, `||` and `!`
+- `file.mtime`, `file.ctime` and `file.size` in a base's columns and sorts, and `file.folder` is `/` for the top folder as in Obsidian
+- `Raindown::FileTimes` takes files' times from an editor whose folders don't keep them, like Obsidian's plugin
+
 ## 0.25.8
 
 ### Added

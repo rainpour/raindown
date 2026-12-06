@@ -51,6 +51,7 @@ RSpec.describe 'List: [[Books.base]]' do
     end
   ensure
     Raindown.edition = nil
+    Raindown::FileTimes.instance_variable_get(:@given).clear
   end
 
   def write(path, content)
@@ -98,11 +99,63 @@ RSpec.describe 'List: [[Books.base]]' do
       .to eq("List: [[Links.base]]\n- [Dune](Books/Dune.md)\n- [Piranesi](Books/Piranesi.md)\n- [Bread](Recipes/Bread.md)\n")
   end
 
+  it 'reads dates and durations and the times Obsidian gave its files' do
+    write('Books/Klara.md', "---\npublished: 2021-03-02\n---\n#book\n")
+    write('Books/Piranesi.md', "---\npublished: 2020-09-15\n---\n#book\n")
+    write('Books/Dune.md', "---\npublished: 1965-08-01\n---\n#book\n")
+    days_ago = ->(days) { ((Time.now - (days * 86_400)).to_f * 1000).round }
+    times = { 'Klara' => 30, 'Piranesi' => 2, 'Dune' => 1 }
+            .to_h { |name, days| [File.join(@dir, "Books/#{name}.md"), [days_ago[400], days_ago[days]]] }
+    Raindown::FileTimes.give(times)
+    Raindown::FileTimes.give(File.join(@dir, 'Books/Dune.md') => [nil, days_ago[1]], File.join(@dir, 'Recipes/Bread.md') => [nil, nil])
+    write('Recent.base', <<~YAML)
+      filters:
+        and:
+          - 'published >= date("2000-01-01") && published < today() + "1 day"'
+          - file.mtime > now() - "1 week"
+          - file.ctime < now() - "1 year"
+      views:
+        - type: table
+          order: [file.name, published]
+          sort:
+            - property: file.mtime
+              direction: ASC
+    YAML
+
+    expect(rewritten("List: [[Recent.base]]\n"))
+      .to eq("List: [[Recent.base]]\n| name | published |\n| --- | --- |\n| [Piranesi](Books/Piranesi.md) | 2020-09-15 |\n")
+  end
+
+  it 'reads methods on values and the top folder' do
+    write('Top.md', "# Top\n")
+    write('Methods.base', <<~YAML)
+      filters:
+        or:
+          - file.path.contains("Recipes/")
+          - file.name.endsWith("une.md")
+          - file.tags.containsAny("#draft", "nothing")
+          - file.folder == "/"
+      views:
+        - type: list
+          filters: '!file.hasTag("recipe") || file.basename.lower() == "bread"'
+    YAML
+
+    expect(rewritten("List: [[Methods.base]]\n")).to eq(<<~MARKDOWN)
+      List: [[Methods.base]]
+      - [Notes](Books/Drafts/Notes.md)
+      - [Dune](Books/Dune.md)
+      - [Bread](Recipes/Bread.md)
+      - [Top](Top.md)
+    MARKDOWN
+  end
+
   it "says when it can't find the base or the view or read a filter" do
-    write('Formula.base', "filters: 'file.mtime > now() - \"1 week\"'\n")
+    write('Formula.base', "filters: 'formula.ppu > 5'\n")
+    write('Replace.base', "filters: 'file.name.replace(\"a\", \"b\") == \"b\"'\n")
 
     expect(rewritten("List: [[Nowhere.base]]\n")).to include("> Can't find the base Nowhere.base")
     expect(rewritten("List: [[Books.base#Gone]]\n")).to include("> Can't find the view Gone in Books.base")
-    expect(rewritten("List: [[Formula.base]]\n")).to include(%(> Can't read file.mtime > now() - "1 week" in a base's filters yet))
+    expect(rewritten("List: [[Formula.base]]\n")).to include("> Can't read formula.ppu > 5 in a base's filters yet")
+    expect(rewritten("List: [[Replace.base]]\n")).to include(%(> Can't read file.name.replace("a", "b") == "b" in a base's filters yet))
   end
 end

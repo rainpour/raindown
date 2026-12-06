@@ -40,7 +40,10 @@ module Raindown
       end
 
       def sort_key(value)
-        value.is_a?(Numeric) ? [0, value, ''] : [1, 0, value.to_s]
+        value = value.to_time.to_f if value.is_a?(Date) || value.is_a?(Time)
+        return [0, value, ''] if value.is_a?(Numeric)
+
+        [1, 0, value.to_s]
       end
 
       def columns
@@ -59,7 +62,13 @@ module Raindown
       def cell(note, column)
         return note.link if column == 'file.name'
 
-        Array(note.value(column)).join(', ').gsub('|', '\|')
+        Array(note.value(column)).map { shown(it) }.join(', ').gsub('|', '\|')
+      end
+
+      def shown(value)
+        return value.strftime('%Y-%m-%d %H:%M') if value.is_a?(Time)
+
+        value.to_s
       end
     end
   end
