@@ -39,9 +39,10 @@ module Raindown
     end
 
     FULL = new(folder: '.raindown',
-               features: %i[write_in code_components markdown_components built_ins blocks pages endpoints schemas tables])
+               features: %i[write_in code_components markdown_components built_ins blocks lists pages endpoints schemas tables])
     COMPONENTS = new(folder: 'Components', features: %i[write_in markdown_components])
     BLOCKS = new(folder: '.raindown', features: %i[write_in blocks pages])
+    LISTS = new(folder: '.raindown', features: %i[write_in lists pages])
   end
 
   class << self

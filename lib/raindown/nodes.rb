@@ -10,8 +10,8 @@ require_relative 'stat'
 module Raindown
   # Raindown's own nodes, each loaded the first time it's used, like when a note names it, so starting Raindown doesn't
   # load what a session may never use, like the weather's, or what they use, like unicode-display_width's tables.
-  { Block: 'block', Chart: 'chart/chart', Grid: 'grid', Image: 'image', List: 'list', Table: 'table/table', TOC: 'toc/toc',
-    Weather: 'weather/weather' }.each { |name, path| autoload(name, File.join(__dir__, path)) }
+  { Block: 'block', Chart: 'chart/chart', Grid: 'grid', Image: 'image', List: 'list', NoteList: 'note_list',
+    Table: 'table/table', TOC: 'toc/toc', Weather: 'weather/weather' }.each { |name, path| autoload(name, File.join(__dir__, path)) }
 
   # Nodes are LowNodes that a node block writes into the Markdown and renders into the HTML.
   # A project keeps them in a .raindown folder, which is loaded with Dirload, beside its JavaScript and Markdown
