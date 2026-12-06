@@ -194,6 +194,8 @@ The list it writes comes from the headings as they're written in the file, so it
 <{ :list }>
 ```
 
+`folder:` lists the files in a real folder and the folders in it, like `folder: projects`, or in an underscored one, like `folder: basics`. `tags:` lists the files with a tag in their `tags` front matter or as a `#tag` in their text, and `#reading/next` is in `reading` too, as in Obsidian.
+
 Files are listed by their `order`, or by any other metadata with `order:`, like `<{ list: page folder: 'notes' order: :created_at }>`, with files without it last.
 
 `list:` is a [node](#nodes) too, so a project can list files its own way with a `List` node that overrides `rewrite` or adds `render`, like `class List < Raindown::List`, where `files(metadata:)` gives each file's front matter, `path` and `content`, for its links and its template.

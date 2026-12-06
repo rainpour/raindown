@@ -97,6 +97,25 @@ RSpec.describe Raindown::Pages do
       expect(highlighting.list(folder: 'basics').find { it.title == 'Code' }.content).to include('<pre lang="ruby" style=')
     end
 
+    it 'lists the files in a real folder and the folders in it, like Obsidian vaults are organised' do
+      write('projects/web/Site.md', "# Site\n")
+      write('projects/Garden.md', "# Garden\n")
+
+      expect(pages.list(folder: 'projects').map(&:path)).to eq(['projects/Garden.md', 'projects/web/Site.md'])
+      expect(pages.list(folder: 'projects/web').map(&:path)).to eq(['projects/web/Site.md'])
+      expect(pages.list(folder: 'docs/_basics').size).to eq(3)
+    end
+
+    it "tags files with the #tags in their text and a nested tag's parents, outside code and links" do
+      write('books/Dune.md', "---\ntags: [book]\n---\n\nA #favourite and #reading/next.\n")
+      write('books/Code.md', "# Heading\n\n`#favourite` and [part](#favourite) and page#favourite and #1\n\n```\n#favourite\n```\n")
+
+      expect(pages.list(tags: 'favourite').map(&:path)).to eq(['books/Dune.md'])
+      expect(pages.list(tags: 'reading').map(&:path)).to eq(['books/Dune.md'])
+      expect(pages.list(tags: 'reading/next').first.tags).to eq(%w[book favourite reading/next])
+      expect(pages.list(tags: '1')).to be_empty
+    end
+
     it 'reads folder tags joined by &' do
       expect(pages.list(folder: 'guides').map(&:path)).to eq(['docs/_1&_guides/deploy.rd'])
     end

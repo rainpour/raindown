@@ -21,12 +21,13 @@ module Raindown
       [metadata.is_a?(Hash) ? metadata : {}, match.post_match]
     end
 
-    # A file's metadata, or none when it can't be read, with a warning naming it, so one file can't stop a list of them.
+    # A file's metadata and the Markdown after it, or neither when it can't be read, with a warning naming it, so one file
+    # can't stop a list of them.
     def read(file_path)
-      parse(Utils.read_markdown(file_path)).first
+      parse(Utils.read_markdown(file_path))
     rescue Psych::Exception, ArgumentError => e
       warn "raindown: #{file_path}: #{e.message}, so it's listed without its front matter"
-      {}
+      [{}, '']
     end
 
     # How many of the lines are front matter, so directives in its YAML are left alone.
