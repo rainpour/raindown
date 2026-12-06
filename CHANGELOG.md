@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Minor features that don't break backwards compatibility are released as patches.
 
+## 0.25.10
+
+### Fixed
+
+- Raindown reads Markdown Components from a `Components` folder as well as `.raindown`, so turning on Raindown keeps the components Components made
+- `list:` writes a link with spaces in its path as `[The Expanse](<Books/The Expanse.md>)` so GitHub and other apps link it too
+
 ## 0.25.9
 
 ### Added

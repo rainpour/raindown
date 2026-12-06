@@ -40,25 +40,26 @@ module Raindown
     # syntax errors found". Each file loads on its own, so one that can't be leaves the others loaded. Only the kinds of
     # components the edition has load, like only Markdown Components in Components.
     def load(path)
-      folder = find_folder(File.dirname(File.expand_path(path)))
+      directory = File.dirname(File.expand_path(path))
+      Raindown.edition.folders.flat_map { load_named(directory, it) }
+    end
+
+    def load_named(directory, name)
+      folder = find_folder(directory, name)
       return [] if folder.nil?
       return load_errors[folder] if loaded.include?(folder)
 
       loaded << folder
-      load_errors[folder] = load_folder(folder)
-    end
-
-    def load_folder(folder)
-      Raindown.edition.plugs(:components).flat_map { it.load(folder) }
+      load_errors[folder] = Raindown.edition.component_kinds(name).flat_map { it.load(folder) }
     end
 
     def load_errors
       @load_errors ||= {}
     end
 
-    def find_folder(directory)
+    def find_folder(directory, name = Raindown.edition.folders.last)
       loop do
-        folder = File.join(directory, Raindown.edition.folder)
+        folder = File.join(directory, name)
         return folder if File.directory?(folder)
 
         parent = File.dirname(directory)

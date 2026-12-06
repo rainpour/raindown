@@ -38,6 +38,15 @@ RSpec.describe Raindown::Edition do
       .to eq("SpecEditionBare: title: 'Dune'\n**Dune**\n\nNote: call Sam\n")
   end
 
+  it "keeps Components' Markdown Components when Raindown's on but not its code" do
+    Raindown.edition = described_class::FULL
+    dir = components('SpecEditionKept.md' => "**{title}**\n",
+                     'SpecEditionCode.rb' => "class SpecEditionCode < Raindown::Node\n  def rewrite = 'code'\nend\n")
+
+    expect(rewritten(dir, "SpecEditionKept: title: 'Dune'\n")).to eq("SpecEditionKept: title: 'Dune'\n**Dune**\n")
+    expect(Object.const_defined?(:SpecEditionCode)).to be(false)
+  end
+
   it "has only Markdown Components, and none of Raindown's own nodes, or its lining up of tables" do
     dir = components('SpecEditionRuby.rb' => "class SpecEditionRuby < Raindown::Node\n  def rewrite = 'ruby'\nend\n")
     markdown = "<!-- SpecEditionRuby: -->\n<!-- :SpecEditionRuby -->\n\n<!-- toc: -->\n<!-- :toc -->\n\n# A\n\n| a | bb |\n|-|-|\n"

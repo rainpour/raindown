@@ -53,10 +53,11 @@ RSpec.describe 'Raindown built-in nodes' do
     end
 
     it 'links a file without a title by its name' do
-      pages = [{ path: 'projects/2026/Hyperion.md' }, { path: 'Dune.md', title: 'The Dune' }]
+      pages = [{ path: 'projects/2026/Hyperion.md' }, { path: 'Dune.md', title: 'The Dune' }, { path: 'The Expanse.md' }]
       metadata = Class.new { define_method(:list) { |**| pages.map { Raindown::Page.new(file_path: nil, metadata: it) } } }.new
 
-      expect(Raindown::List.new.rewrite(metadata:)).to eq("- [Hyperion](projects/2026/Hyperion.md)\n- [The Dune](Dune.md)")
+      expect(Raindown::List.new.rewrite(metadata:))
+        .to eq("- [Hyperion](projects/2026/Hyperion.md)\n- [The Dune](Dune.md)\n- [The Expanse](<The Expanse.md>)")
     end
 
     it 'sorts its files by the metadata order: names, with files without it last' do

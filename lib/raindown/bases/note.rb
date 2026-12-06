@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../file_times'
+require_relative '../list'
 require_relative '../utils'
 require_relative '../wiki_links'
 
@@ -42,8 +43,7 @@ module Raindown
       end
 
       def link
-        destination = path.match?(/\s/) ? "<#{path}>" : path
-        "[#{(@page.title || File.basename(path, '.*')).to_s.gsub(/[\[\]]/) { "\\#{it}" }}](#{destination})"
+        List.link(@page)
       end
 
       private

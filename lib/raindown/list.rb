@@ -25,7 +25,14 @@ module Raindown
     end
 
     def rewrite(metadata: NoMetadata)
-      files(metadata:).map { |file| "- [#{file.title || File.basename(file.path, '.*')}](#{file.path})" }.join("\n")
+      files(metadata:).map { "- #{List.link(it)}" }.join("\n")
+    end
+
+    # A file's link with its path in <> when it has spaces so GitHub and other apps link it too.
+    def self.link(file)
+      path = file.path.to_s
+      destination = path.match?(/\s/) ? "<#{path}>" : path
+      "[#{(file.title || File.basename(path, '.*')).to_s.gsub(/[\[\]]/) { "\\#{it}" }}](#{destination})"
     end
 
     private
