@@ -12,6 +12,7 @@ Minor features that don't break backwards compatibility are released as patches.
 - `list: folder: projects` lists the files in a real folder and the folders in it, as well as an underscored one like `folder: basics`
 - `list: tags: book` lists the files with `#book` in their text too, and `#reading/next` is in `reading`, as in Obsidian
 - `List: tags: book` lists notes like `list:` in every note, as `Edition::LISTS` does for the Lists plugin for Obsidian. Without props it leaves prose like `List:` above a shopping list as it is
+- `List: [[Books.base]]` writes out an Obsidian base's first view and `List: [[Books.base#Reading]]` its view named Reading, as a table of a table view's columns or else a list of links. It reads `file.inFolder()`, `file.hasTag()`, `file.hasLink()`, `file.hasProperty()` and comparisons in `and`, `or` and `not`, with a view's sort and limit, and warns of a filter it can't read yet
 
 ## 0.25.7
 
