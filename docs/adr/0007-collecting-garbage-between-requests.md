@@ -1,6 +1,6 @@
 # 7. Collecting garbage between requests in the Obsidian plugin
 
-- Status: Accepted
+- Status: Accepted, with phones' memory limits in [ADR 11](0011-only-ruby-for-jspi.md)
 - Date: 2026-11-16
 
 ## Context

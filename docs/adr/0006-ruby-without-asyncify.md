@@ -1,6 +1,6 @@
 # 6. Running Ruby without Asyncify in the Obsidian plugin
 
-- Status: Accepted, with garbage collection changed by [ADR 7](0007-collecting-garbage-between-requests.md)
+- Status: Accepted, with garbage collection changed by [ADR 7](0007-collecting-garbage-between-requests.md) and Asyncify's module dropped by [ADR 11](0011-only-ruby-for-jspi.md)
 - Date: 2026-11-16
 
 ## Context
