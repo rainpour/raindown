@@ -31,7 +31,8 @@ module Raindown
     # A file's link with its path in <> when it has spaces so GitHub and other apps link it too.
     def self.link(file)
       path = file.path.to_s
-      destination = path.match?(/\s/) ? "<#{path}>" : path
+      destination = path.gsub('%', '%25')
+      destination = "<#{destination}>" if destination.match?(/\s/)
       "[#{(file.title || File.basename(path, '.*')).to_s.gsub(/[\[\]]/) { "\\#{it}" }}](#{destination})"
     end
 
